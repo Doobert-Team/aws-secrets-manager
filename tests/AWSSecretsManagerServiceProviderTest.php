@@ -53,4 +53,29 @@ class AWSSecretsManagerServiceProviderTest extends TestCase
         $this->assertNull(config('services.missing.key'));
         $this->assertArrayNotHasKey('UNMAPPED', $GLOBALS['__test_config']);
     }
+
+    /** @dataProvider commandLines */
+    public function test_detects_when_the_config_cache_is_being_written(array $argv, bool $expected)
+    {
+        $original = $_SERVER['argv'] ?? null;
+        $_SERVER['argv'] = $argv;
+
+        try {
+            $this->assertSame($expected, $this->callProtected('isCachingConfig'));
+        } finally {
+            $_SERVER['argv'] = $original;
+        }
+    }
+
+    public static function commandLines(): array
+    {
+        return [
+            'config:cache' => [['artisan', 'config:cache'], true],
+            'config:cache after an option' => [['artisan', '--env=production', 'config:cache'], true],
+            'optimize' => [['artisan', 'optimize'], true],
+            'queue worker' => [['artisan', 'horizon:work'], false],
+            'optimize:clear' => [['artisan', 'optimize:clear'], false],
+            'no arguments' => [[], false],
+        ];
+    }
 }

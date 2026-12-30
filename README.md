@@ -100,6 +100,12 @@ AWS_SECRETS_KEYS_RAW="MAIL_PASSWORD:mail.mailers.smtp.password,MAIL_PASSWORD:mai
 
 Set `AWS_SECRETS_LOAD_IN_CONSOLE=true` to load secrets when running artisan/console commands (disabled by default for performance).
 
+Queue workers and the scheduler are console processes, so they need this setting too. Secrets are never loaded while `config:cache` or `optimize` runs, so their values are not written to the config cache file.
+
+**Switching it off**
+
+With `AWS_SECRETS_ENABLED=false` the app uses the `.env` values, and `doobertaws:secret-refresh` finishes without doing anything, so a deploy that runs it still completes.
+
 ---
 
 ## 📋 Logging

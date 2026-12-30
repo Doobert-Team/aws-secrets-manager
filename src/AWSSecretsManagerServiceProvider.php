@@ -43,6 +43,12 @@ class AWSSecretsManagerServiceProvider extends ServiceProvider
             return;
         }
 
+        // Never load secrets while the config cache file is being written: the values
+        // would be saved in it as plain text. They are applied at boot instead.
+        if ($this->isCachingConfig()) {
+            return;
+        }
+
         $secretName = trim((string) config('aws-secrets-manager.name', ''));
 
         if ($secretName === '') {
@@ -67,6 +73,14 @@ class AWSSecretsManagerServiceProvider extends ServiceProvider
         }
 
         $this->applySecretsToConfig($secrets, $mapping);
+    }
+
+    // True while "config:cache" runs, also when "optimize" starts it.
+    protected function isCachingConfig(): bool
+    {
+        $arguments = array_slice((array) ($_SERVER['argv'] ?? []), 1);
+
+        return array_intersect(['config:cache', 'optimize'], $arguments) !== [];
     }
 
     // Write each mapped secret value to every config path listed for its key.
