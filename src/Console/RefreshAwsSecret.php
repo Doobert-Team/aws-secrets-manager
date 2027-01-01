@@ -13,12 +13,6 @@ class RefreshAwsSecret extends Command
 
     public function handle(AWSSecretsManagerService $service): int
     {
-        // Switched off is a valid state (rollback): a deploy that runs this must not stop.
-        if (!config('aws-secrets-manager.enabled', true)) {
-            $this->info('AWS Secrets Manager is disabled. Nothing to refresh.');
-            return self::SUCCESS;
-        }
-
         $secretName = trim((string) config('aws-secrets-manager.name', ''));
 
         if ($secretName === '') {
